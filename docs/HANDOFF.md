@@ -43,3 +43,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sg-tenancy-stamp
 ## 已知限制與下一步
 - 本 App 針對新加坡住宅租約標準條款試算，部分房東會將「30 天瑕疵期」縮短為 7–14 天或調整小額維修上限，實際以簽署的 Tenancy Agreement 為準。
 - 下一步：由 GH 發布員建倉 `peterkuo/sg-tenancy-stamp`、推送 `main`、啟用 Pages、驗收正式網址並投遞 `directory-queue`；日後轉正移除 `Beta` 前再補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T20:20:06.783Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/sg-tenancy-stamp（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/sg-tenancy-stamp/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs sg-tenancy-stamp --sync --queue` 投遞至 `webApps` 待合批收錄。
