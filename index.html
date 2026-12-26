@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="SG Tenancy Stamp &amp; Deposit — Singapore IRAS 0.4% lease stamp duty calculator, diplomatic clause timeline, security deposit breakdown, and minor repair cap checklist.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG Tenancy Stamp &amp; Deposit">
+  <meta property="og:description" content="Calculate Singapore IRAS lease stamp duty, diplomatic clause exit dates, security deposit, and minor repair cap offline.">
+  <title>SG Tenancy Stamp &amp; Deposit</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG Tenancy Stamp &amp; Deposit</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">IRAS Lease Stamp Duty</span>
+        <span id="dutyStatusPill" class="status-pill" data-status="taxable">0.4% · Rounded down</span>
+      </div>
+      <div class="hero-metric">
+        <output id="stampDutyValue" dir="ltr">S$0</output>
+      </div>
+      <p id="stampSub" class="sub-note"></p>
+      <div class="hero-foot">
+        <div>
+          <span class="muted" data-text="upfrontLabel">Total Move-in Cash</span>
+          <small id="upfrontBreakdown" class="muted block-sub num"></small>
+        </div>
+        <strong id="upfrontCashValue" class="num accent-text" dir="ltr">S$0</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="num-grid">
+        <div class="field">
+          <label for="monthlyRent" class="label" data-text="rentLabel">Monthly rent (SGD)</label>
+          <div class="stepper">
+            <button id="rentDown" type="button" aria-label="-100">−100</button>
+            <input id="monthlyRent" type="number" inputmode="numeric" min="50" max="100000" step="50" value="3500">
+            <button id="rentUp" type="button" aria-label="+100">+100</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="startDate" class="label" data-text="startDateLabel">Lease start / signing date</label>
+          <input id="startDate" type="date" value="2026-01-01">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="termLabel">Lease term</span>
+        <div class="term-wrap">
+          <div class="term-pills" role="group">
+            <button type="button" class="seg-btn" data-term="12">
+              <strong data-text="term12">12 mos</strong>
+              <small data-text="term12Sub">1 year</small>
+            </button>
+            <button type="button" class="seg-btn" data-term="24">
+              <strong data-text="term24">24 mos</strong>
+              <small data-text="term24Sub">2 years</small>
+            </button>
+            <button type="button" class="seg-btn" data-term="36">
+              <strong data-text="term36">36 mos</strong>
+              <small data-text="term36Sub">3 years</small>
+            </button>
+          </div>
+          <div class="stepper term-stepper">
+            <button id="termDown" type="button" aria-label="-1 month">−1</button>
+            <input id="leaseMonths" type="number" inputmode="numeric" min="1" max="120" step="1" value="24" aria-label="Lease term in months">
+            <button id="termUp" type="button" aria-label="+1 month">+1</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="depositLabel">Security deposit</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-deposit="1" data-text="dep1m">1 month (typical 1-yr)</button>
+          <button type="button" class="mode-btn" data-deposit="2" data-text="dep2m">2 months (typical 2-yr)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="diploLabel">Diplomatic clause</span>
+        <div class="diplo-row" role="group">
+          <button type="button" class="mode-btn" data-diplo="12plus2" data-text="diplo12">12m + 2m (exit at 14m)</button>
+          <button type="button" class="mode-btn" data-diplo="10plus2" data-text="diplo10">10m + 2m (exit at 12m)</button>
+          <button type="button" class="mode-btn" data-diplo="none" data-text="diploNone">None</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card timeline-card">
+      <div class="card-head">
+        <h2 class="section-title" data-text="timelineTitle">Tenancy &amp; Diplomatic Timeline</h2>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="timelineSvg" viewBox="0 0 640 124" role="img" aria-label="Tenancy milestone timeline"></svg>
+      </div>
+
+      <div class="date-grid">
+        <div class="bd-cell">
+          <span data-text="tlStamp">Stamp due</span>
+          <strong id="dateStamp" class="num" dir="ltr">—</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="tlWarranty">30d warranty</span>
+          <strong id="dateWarranty" class="num" dir="ltr">—</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="tlNotice">Earliest notice</span>
+          <strong id="dateNotice" class="num" dir="ltr">—</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="tlExit">Diplo exit</span>
+          <strong id="dateExit" class="num accent-text" dir="ltr">—</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="tlEnd">Lease end</span>
+          <strong id="dateEnd" class="num" dir="ltr">—</strong>
+        </div>
+      </div>
+      <p id="proRataNote" class="sub-note"></p>
+    </section>
+
+    <section class="card checklist-card">
+      <div class="card-head">
+        <h2 class="section-title" data-text="repairTitle">Minor Repair Cap &amp; Handover Checklist</h2>
+        <span id="checkProgress" class="status-pill" dir="ltr">0 / 6</span>
+      </div>
+
+      <div class="repair-grid">
+        <div class="field">
+          <span class="label" data-text="repairCapLabel">Minor repair cap (per item)</span>
+          <div class="pill-row" role="group">
+            <button type="button" class="pill-sm" data-cap="150">S$150</button>
+            <button type="button" class="pill-sm" data-cap="200">S$200</button>
+            <button type="button" class="pill-sm" data-cap="250">S$250</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="repairSample" class="label" data-text="repairSimLabel">Test a repair bill (SGD)</label>
+          <div class="stepper">
+            <button id="repairDown" type="button" aria-label="-50">−50</button>
+            <input id="repairSample" type="number" inputmode="numeric" min="0" max="10000" step="10" value="320">
+            <button id="repairUp" type="button" aria-label="+50">+50</button>
+          </div>
+          <small id="repairSplitText" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="checklist" id="checklist">
+        <label class="chk-row">
+          <input id="chkStamp" type="checkbox" data-check="stamp">
+          <span data-text="chk_stamp">Stamped on IRAS myTax Portal within 14 days (save e-Stamp certificate)</span>
+        </label>
+        <label class="chk-row">
+          <input id="chkWarranty" type="checkbox" data-check="warranty">
+          <span data-text="chk_warranty">Logged 30-day defect inventory &amp; date-stamped handover photos</span>
+        </label>
+        <label class="chk-row">
+          <input id="chkAircon" type="checkbox" data-check="aircon">
+          <span data-text="chk_aircon">Kept quarterly aircon servicing receipts (tenant routine obligation)</span>
+        </label>
+        <label class="chk-row">
+          <input id="chkRepairCap" type="checkbox" data-check="repairCap">
+          <span data-text="chk_repairCap">Applied minor repair cap per item (full wear-and-tear replacement excluded)</span>
+        </label>
+        <label class="chk-row">
+          <input id="chkDiplomatic" type="checkbox" data-check="diplomatic">
+          <span data-text="chk_diplomatic">Checked diplomatic clause notice window &amp; pro-rated agent fee terms</span>
+        </label>
+        <label class="chk-row">
+          <input id="chkDeposit" type="checkbox" data-check="deposit">
+          <span data-text="chk_deposit">Completed joint move-out inspection &amp; tracked deposit refund (7–30 days)</span>
+        </label>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; SG Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Constants (SG)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="sg-tenancy-stamp.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-tenancy-stamp&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
