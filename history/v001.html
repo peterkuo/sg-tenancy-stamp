@@ -1,0 +1,1819 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="SG Tenancy Stamp &amp; Deposit — Singapore IRAS 0.4% lease stamp duty calculator, diplomatic clause timeline, security deposit breakdown, and minor repair cap checklist.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG Tenancy Stamp &amp; Deposit">
+  <meta property="og:description" content="Calculate Singapore IRAS lease stamp duty, diplomatic clause exit dates, security deposit, and minor repair cap offline.">
+  <title>SG Tenancy Stamp &amp; Deposit</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], input[type="date"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 8px }
+
+.hero-head, .card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.status-pill[data-status="exempt"] { background: var(--soft); color: var(--muted) }
+.status-pill[data-status="cap4y"] { background: var(--warn-soft); color: var(--warn) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#stampDutyValue {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-note {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+
+.block-sub { display: block; margin-top: 2px }
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+#upfrontCashValue { font-size: 1.2rem; white-space: nowrap }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 50px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"], input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.term-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.term-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.term-stepper {
+  width: 10.5rem;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px;
+  min-height: 50px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small { color: #e6eee9 }
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.diplo-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#timelineSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.date-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 9px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bd-cell span {
+  font-size: 0.73rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.bd-cell strong {
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.repair-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.pill-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.checklist {
+  display: grid;
+  gap: 6px;
+}
+
+.chk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.86rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.chk-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.chk-row input[type="checkbox"]:checked + span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .num-grid, .repair-grid, .mode-row, .diplo-row { grid-template-columns: 1fr }
+  .term-wrap { grid-template-columns: 1fr }
+  .term-stepper { width: 100% }
+  .date-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: .75rem;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  margin-top: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG Tenancy Stamp &amp; Deposit</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">IRAS Lease Stamp Duty</span>
+        <span id="dutyStatusPill" class="status-pill" data-status="taxable">0.4% · Rounded down</span>
+      </div>
+      <div class="hero-metric">
+        <output id="stampDutyValue" dir="ltr">S$0</output>
+      </div>
+      <p id="stampSub" class="sub-note"></p>
+      <div class="hero-foot">
+        <div>
+          <span class="muted" data-text="upfrontLabel">Total Move-in Cash</span>
+          <small id="upfrontBreakdown" class="muted block-sub num"></small>
+        </div>
+        <strong id="upfrontCashValue" class="num accent-text" dir="ltr">S$0</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="num-grid">
+        <div class="field">
+          <label for="monthlyRent" class="label" data-text="rentLabel">Monthly rent (SGD)</label>
+          <div class="stepper">
+            <button id="rentDown" type="button" aria-label="-100">−100</button>
+            <input id="monthlyRent" type="number" inputmode="numeric" min="50" max="100000" step="50" value="3500">
+            <button id="rentUp" type="button" aria-label="+100">+100</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="startDate" class="label" data-text="startDateLabel">Lease start / signing date</label>
+          <input id="startDate" type="date" value="2026-01-01">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="termLabel">Lease term</span>
+        <div class="term-wrap">
+          <div class="term-pills" role="group">
+            <button type="button" class="seg-btn" data-term="12">
+              <strong data-text="term12">12 mos</strong>
+              <small data-text="term12Sub">1 year</small>
+            </button>
+            <button type="button" class="seg-btn" data-term="24">
+              <strong data-text="term24">24 mos</strong>
+              <small data-text="term24Sub">2 years</small>
+            </button>
+            <button type="button" class="seg-btn" data-term="36">
+              <strong data-text="term36">36 mos</strong>
+              <small data-text="term36Sub">3 years</small>
+            </button>
+          </div>
+          <div class="stepper term-stepper">
+            <button id="termDown" type="button" aria-label="-1 month">−1</button>
+            <input id="leaseMonths" type="number" inputmode="numeric" min="1" max="120" step="1" value="24" aria-label="Lease term in months">
+            <button id="termUp" type="button" aria-label="+1 month">+1</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="depositLabel">Security deposit</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-deposit="1" data-text="dep1m">1 month (typical 1-yr)</button>
+          <button type="button" class="mode-btn" data-deposit="2" data-text="dep2m">2 months (typical 2-yr)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="diploLabel">Diplomatic clause</span>
+        <div class="diplo-row" role="group">
+          <button type="button" class="mode-btn" data-diplo="12plus2" data-text="diplo12">12m + 2m (exit at 14m)</button>
+          <button type="button" class="mode-btn" data-diplo="10plus2" data-text="diplo10">10m + 2m (exit at 12m)</button>
+          <button type="button" class="mode-btn" data-diplo="none" data-text="diploNone">None</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card timeline-card">
+      <div class="card-head">
+        <h2 class="section-title" data-text="timelineTitle">Tenancy &amp; Diplomatic Timeline</h2>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="timelineSvg" viewBox="0 0 640 124" role="img" aria-label="Tenancy milestone timeline"></svg>
+      </div>
+
+      <div class="date-grid">
+        <div class="bd-cell">
+          <span data-text="tlStamp">Stamp due</span>
+          <strong id="dateStamp" class="num" dir="ltr">—</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="tlWarranty">30d warranty</span>
+          <strong id="dateWarranty" class="num" dir="ltr">—</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="tlNotice">Earliest notice</span>
+          <strong id="dateNotice" class="num" dir="ltr">—</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="tlExit">Diplo exit</span>
+          <strong id="dateExit" class="num accent-text" dir="ltr">—</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="tlEnd">Lease end</span>
+          <strong id="dateEnd" class="num" dir="ltr">—</strong>
+        </div>
+      </div>
+      <p id="proRataNote" class="sub-note"></p>
+    </section>
+
+    <section class="card checklist-card">
+      <div class="card-head">
+        <h2 class="section-title" data-text="repairTitle">Minor Repair Cap &amp; Handover Checklist</h2>
+        <span id="checkProgress" class="status-pill" dir="ltr">0 / 6</span>
+      </div>
+
+      <div class="repair-grid">
+        <div class="field">
+          <span class="label" data-text="repairCapLabel">Minor repair cap (per item)</span>
+          <div class="pill-row" role="group">
+            <button type="button" class="pill-sm" data-cap="150">S$150</button>
+            <button type="button" class="pill-sm" data-cap="200">S$200</button>
+            <button type="button" class="pill-sm" data-cap="250">S$250</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="repairSample" class="label" data-text="repairSimLabel">Test a repair bill (SGD)</label>
+          <div class="stepper">
+            <button id="repairDown" type="button" aria-label="-50">−50</button>
+            <input id="repairSample" type="number" inputmode="numeric" min="0" max="10000" step="10" value="320">
+            <button id="repairUp" type="button" aria-label="+50">+50</button>
+          </div>
+          <small id="repairSplitText" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="checklist" id="checklist">
+        <label class="chk-row">
+          <input id="chkStamp" type="checkbox" data-check="stamp">
+          <span data-text="chk_stamp">Stamped on IRAS myTax Portal within 14 days (save e-Stamp certificate)</span>
+        </label>
+        <label class="chk-row">
+          <input id="chkWarranty" type="checkbox" data-check="warranty">
+          <span data-text="chk_warranty">Logged 30-day defect inventory &amp; date-stamped handover photos</span>
+        </label>
+        <label class="chk-row">
+          <input id="chkAircon" type="checkbox" data-check="aircon">
+          <span data-text="chk_aircon">Kept quarterly aircon servicing receipts (tenant routine obligation)</span>
+        </label>
+        <label class="chk-row">
+          <input id="chkRepairCap" type="checkbox" data-check="repairCap">
+          <span data-text="chk_repairCap">Applied minor repair cap per item (full wear-and-tear replacement excluded)</span>
+        </label>
+        <label class="chk-row">
+          <input id="chkDiplomatic" type="checkbox" data-check="diplomatic">
+          <span data-text="chk_diplomatic">Checked diplomatic clause notice window &amp; pro-rated agent fee terms</span>
+        </label>
+        <label class="chk-row">
+          <input id="chkDeposit" type="checkbox" data-check="deposit">
+          <span data-text="chk_deposit">Completed joint move-out inspection &amp; tracked deposit refund (7–30 days)</span>
+        </label>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; SG Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Constants (SG)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-tenancy-stamp&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Singapore-specific app: UI supports English (en) + Simplified Chinese (zh-CN).
+// Unsupported primary browser languages (including zh-TW/zh-HK) fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "SG Tenancy Stamp & Deposit",
+    "regionBadge": "SG Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & SG Rules",
+    "close": "Close",
+    "heroLabel": "IRAS Lease Stamp Duty",
+    "statusTaxable": "0.4% · Rounded down",
+    "statusExempt": "Exempt (AAR ≤ S$1,000)",
+    "statusCap4y": "> 4 yrs · 0.4% × 4×AAR",
+    "stampSub": "Total lease rent S${total} · Due within 14 days of signing (SG)",
+    "stampExemptSub": "Average annual rent S${aar} ≤ S$1,000 is exempt under IRAS rules",
+    "stampCap4ySub": "Leases > 4 yrs assessed on 4× AAR (S${base}) · Due within 14 days",
+    "upfrontLabel": "Total Move-in Cash",
+    "upfrontBreakdown": "1st mo rent S${rent} + Deposit {depM}m S${dep} + Stamp S${duty}",
+    "rentLabel": "Monthly rent (SGD)",
+    "termLabel": "Lease term",
+    "term12": "12 mos",
+    "term12Sub": "1 year",
+    "term24": "24 mos",
+    "term24Sub": "2 years",
+    "term36": "36 mos",
+    "term36Sub": "3 years",
+    "monthsUnit": "mos",
+    "depositLabel": "Security deposit",
+    "dep1m": "1 month (typical 1-yr)",
+    "dep2m": "2 months (typical 2-yr)",
+    "startDateLabel": "Lease start / signing date",
+    "diploLabel": "Diplomatic clause",
+    "diplo12": "12m + 2m (exit at 14m)",
+    "diplo10": "10m + 2m (exit at 12m)",
+    "diploNone": "None",
+    "timelineTitle": "Tenancy & Diplomatic Timeline",
+    "tlStart": "Start",
+    "tlStamp": "Stamp due",
+    "tlWarranty": "30d warranty",
+    "tlNotice": "Earliest notice",
+    "tlExit": "Diplo exit",
+    "tlEnd": "Lease end",
+    "tlNoDiplo": "Not applicable (short term or disabled)",
+    "tlProRata": "If invoked at {exitM}m, landlord may claim {pct}% pro-rated agent fee if specified in TA.",
+    "repairTitle": "Minor Repair Cap & Handover Checklist",
+    "repairCapLabel": "Minor repair cap (per item)",
+    "repairSimLabel": "Test a repair bill (SGD)",
+    "repairSplit": "Tenant pays S${tenant} · Landlord pays S${landlord}",
+    "checkProgress": "{done} / {total} checked",
+    "chk_stamp": "Stamped on IRAS myTax Portal within 14 days (save e-Stamp certificate)",
+    "chk_warranty": "Logged 30-day defect inventory & date-stamped handover photos",
+    "chk_aircon": "Kept quarterly aircon servicing receipts (tenant routine obligation)",
+    "chk_repairCap": "Applied minor repair cap per item (full wear-and-tear replacement excluded)",
+    "chk_diplomatic": "Checked diplomatic clause notice window & pro-rated agent fee terms",
+    "chk_deposit": "Completed joint move-out inspection & tracked deposit refund (7–30 days)",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Tenancy summary copied.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs and checklist reset.",
+    "undo": "Undo",
+    "disclaimerShort": "For local estimation reference only (Singapore IRAS & 2025–2026 tenancy norms). Not official legal, tax, or financial advice.",
+    "regionHeading": "Applicable Region & Official Constants (SG)",
+    "regionNotice": "Built strictly for Singapore residential tenancy agreements (SG). Uses IRAS Stamp Duties Act 2025–2026 rates: 0.4% of total rent for leases ≤ 4 years (or 0.4% of 4× Average Annual Rent if > 4 years), rounded down to nearest S$1 (min S$1; exempt if AAR ≤ S$1,000), 14-day stamping deadline (30 days if signed overseas). Singapore has no single Residential Tenancy Act; deposit (1–2 mos), 30-day warranty, diplomatic clause (12+2 or 10+2), and minor repair caps (S$150–S$250) reflect standard CEA / market TA terms — always verify your signed contract and IRAS myTax Portal.",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "SG Tenancy Stamp & Deposit\nMonthly Rent: S${rent} · Term: {months} mos · Deposit: {depM}m (S${dep})\nIRAS Stamp Duty: S${duty} ({dutyNote})\nTotal Move-in Cash: S${upfront}\nStart: {start} · 30d Warranty End: {warranty} · Lease End: {end}\nDiplomatic Clause: {diplo}\nMinor Repair Cap: S${cap}/item · Checklist: {done}/{total}"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "新加坡租约印花税与退租检核",
+    "regionBadge": "新加坡专用",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "说明与新加坡规则",
+    "close": "关闭",
+    "heroLabel": "IRAS 租约印花税",
+    "statusTaxable": "0.4% · 向下取整",
+    "statusExempt": "免税（年均租金 ≤ S$1,000）",
+    "statusCap4y": "超 4 年 · 0.4% × 4倍年租",
+    "stampSub": "租期总租金 S${total} · 须于签署后 14 天内完税（新加坡境内）",
+    "stampExemptSub": "年均租金 S${aar} ≤ S$1,000，按 IRAS 规定免缴印花税",
+    "stampCap4ySub": "超过 4 年租约按 4 倍年均租金（S${base}）计 0.4% · 14 天内完税",
+    "upfrontLabel": "入住首期总现金",
+    "upfrontBreakdown": "首月租金 S${rent} + 押金 {depM} 个月 S${dep} + 印花税 S${duty}",
+    "rentLabel": "月租金（新元 SGD）",
+    "termLabel": "租约期限",
+    "term12": "12 个月",
+    "term12Sub": "1 年期",
+    "term24": "24 个月",
+    "term24Sub": "2 年期",
+    "term36": "36 个月",
+    "term36Sub": "3 年期",
+    "monthsUnit": "个月",
+    "depositLabel": "租房押金（Security Deposit）",
+    "dep1m": "1 个月（常见 1 年租约）",
+    "dep2m": "2 个月（常见 2 年租约）",
+    "startDateLabel": "起租／签署日期",
+    "diploLabel": "外交条款（Diplomatic Clause）",
+    "diplo12": "住满 12 个月 + 提前 2 个月通知（14 个月解约）",
+    "diplo10": "第 10 个月通知 + 2 个月（满 12 个月解约）",
+    "diploNone": "无外交条款",
+    "timelineTitle": "租约节点与外交条款时间轴",
+    "tlStart": "起租日",
+    "tlStamp": "印花税截止",
+    "tlWarranty": "30 天保修期满",
+    "tlNotice": "最早可通知退租",
+    "tlExit": "最早合法解约日",
+    "tlEnd": "租约到期日",
+    "tlNoDiplo": "不适用（租期较短或未启用外交条款）",
+    "tlProRata": "若第 {exitM} 个月提前解约，且合约含佣金分摊条款，房东或可按剩余租期追回 {pct}% 中介费。",
+    "repairTitle": "小额维修上限与退租检核",
+    "repairCapLabel": "单次小额维修上限",
+    "repairSimLabel": "试算维修账单（SGD）",
+    "repairSplit": "租客承担 S${tenant} · 房东承担 S${landlord}",
+    "checkProgress": "已完成 {done} / {total} 项",
+    "chk_stamp": "签署后 14 天内在 IRAS myTax Portal 完成印花税缴纳并保存 e-Stamp 凭证",
+    "chk_warranty": "入住 30 天内书面申报已有瑕疵并留存带日期的房屋交接照片",
+    "chk_aircon": "保留每季度空调保养（Aircon Servicing）收据（租客常规义务）",
+    "chk_repairCap": "单次小额维修适用上限分摊（正常老化／整机更换由房东承担）",
+    "chk_diplomatic": "已核对提前通知窗口及按比例退还房东中介费（Pro-rated Agent Fee）条款",
+    "chk_deposit": "退租联合验房并在交钥匙后 7–30 天内追踪押金退还",
+    "copySummary": "复制试算摘要",
+    "reset": "重置",
+    "copied": "已复制租约试算摘要。",
+    "copyFallback": "复制失败，请手动选中屏幕文字复制。",
+    "resetDone": "已重置输入与检核清单。",
+    "undo": "撤销",
+    "disclaimerShort": "仅供本机试算参考（新加坡 IRAS 及 2025–2026 租房常规），非正式法律、税务或财务意见。",
+    "regionHeading": "适用地区与官方常数说明（SG）",
+    "regionNotice": "仅适用于新加坡住宅租约（SG）。印花税依据新加坡税务局（IRAS Stamp Duties Act 2025–2026）规则：4 年及以内租约按租期总租金 0.4% 计税（超过 4 年按 4 倍年均租金 0.4%），向下取整至整新元（最低 S$1；年均租金 ≤ S$1,000 免税），境内签署须于 14 天内完税（境外签署收到后 30 天内）。押金（1–2 个月）、30 天缺陷保修期、外交条款（12+2 / 10+2）与小额维修上限（S$150–S$250）属新加坡市场标准租约惯例，实际以签署的 Tenancy Agreement 及 IRAS 官网核算为准。",
+    "share": "分享",
+    "shareCopied": "已复制链接。",
+    "shareFailed": "无法分享或复制链接。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "checkUpdate": "检查更新并安装",
+    "checking": "正在检查…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "summaryTemplate": "新加坡租约印花税与退租检核\n月租：S${rent} · 租期：{months} 个月 · 押金：{depM} 个月（S${dep}）\nIRAS 印花税：S${duty}（{dutyNote}）\n入住首期总现金：S${upfront}\n起租：{start} · 30天保修止：{warranty} · 到期：{end}\n外交条款：{diplo}\n小额维修上限：S${cap}/次 · 退租检核：{done}/{total}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const norm = String(tag).trim().toLowerCase().replaceAll('_', '-');
+  if (norm === 'en' || norm.startsWith('en-')) return 'en';
+  if (norm === 'zh-cn' || norm === 'zh-sg' || norm === 'zh-hans' || norm.startsWith('zh-hans-')) return 'zh-CN';
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Singapore IRAS Lease Stamp Duty & Tenancy Handover Calculation Engine (2025-2026)
+// Pure deterministic logic — zero DOM dependencies so Node tests can verify every edge case.
+
+const IRAS_RATE = 0.004;
+const IRAS_AAR_EXEMPT = 1000;
+const IRAS_MAX_MONTHS = 48;
+const WARRANTY_DAYS = 30;
+const STAMP_DEADLINE_SG_DAYS = 14;
+const STAMP_DEADLINE_OVERSEAS_DAYS = 30;
+
+const CHECKLIST_IDS = Object.freeze([
+  'stamp',
+  'warranty',
+  'aircon',
+  'repairCap',
+  'diplomatic',
+  'deposit'
+]);
+
+const DEFAULT_CHECKS = Object.freeze({
+  stamp: false,
+  warranty: false,
+  aircon: false,
+  repairCap: false,
+  diplomatic: false,
+  deposit: false
+});
+
+function isValidISODate(str) {
+  if (typeof str !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+  const [y, m, d] = str.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function addDaysISO(iso, days) {
+  const safe = isValidISODate(iso) ? iso : '2026-01-01';
+  const [y, m, d] = safe.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + Math.trunc(days)));
+  return dt.toISOString().slice(0, 10);
+}
+
+function addMonthsISO(iso, months) {
+  const safe = isValidISODate(iso) ? iso : '2026-01-01';
+  const [y, m, d] = safe.split('-').map(Number);
+  const targetZeroMonth = (m - 1) + Math.trunc(months);
+  const targetYear = y + Math.floor(targetZeroMonth / 12);
+  const targetMonth = ((targetZeroMonth % 12) + 12) % 12;
+  const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  const dt = new Date(Date.UTC(targetYear, targetMonth, Math.min(d, lastDay)));
+  return dt.toISOString().slice(0, 10);
+}
+
+function normalizeChecks(raw) {
+  const out = { ...DEFAULT_CHECKS };
+  if (raw && typeof raw === 'object') {
+    for (const id of CHECKLIST_IDS) {
+      out[id] = Boolean(raw[id]);
+    }
+  }
+  return out;
+}
+
+function normalizeConfig(raw = {}) {
+  const rentRaw = Number(raw.monthlyRent);
+  const monthlyRent = Number.isFinite(rentRaw)
+    ? Math.max(50, Math.min(100000, Math.round(rentRaw)))
+    : 3500;
+
+  const monthsRaw = Number(raw.leaseMonths);
+  const leaseMonths = Number.isFinite(monthsRaw)
+    ? Math.max(1, Math.min(120, Math.round(monthsRaw)))
+    : 24;
+
+  const depositMonths = raw.depositMonths === 1 || raw.depositMonths === 2
+    ? raw.depositMonths
+    : (leaseMonths >= 18 ? 2 : 1);
+
+  const diploMode = ['12plus2', '10plus2', 'none'].includes(raw.diploMode)
+    ? raw.diploMode
+    : '12plus2';
+
+  const repairCap = [150, 200, 250].includes(Number(raw.repairCap))
+    ? Number(raw.repairCap)
+    : 200;
+
+  const repairSampleRaw = Number(raw.repairSample);
+  const repairSample = Number.isFinite(repairSampleRaw)
+    ? Math.max(0, Math.min(10000, Math.round(repairSampleRaw)))
+    : 320;
+
+  const startDate = isValidISODate(raw.startDate) ? raw.startDate : '2026-01-01';
+  const checks = normalizeChecks(raw.checks);
+
+  return {
+    monthlyRent,
+    leaseMonths,
+    depositMonths,
+    diploMode,
+    repairCap,
+    repairSample,
+    startDate,
+    checks
+  };
+}
+
+function computeStampDuty(monthlyRent, leaseMonths) {
+  const rent = Math.max(0, Number(monthlyRent) || 0);
+  const months = Math.max(1, Math.round(Number(leaseMonths) || 1));
+  const totalRent = rent * months;
+  // Average Annual Rent: for leases <= 12 months, IRAS evaluates total rent for the period;
+  // for leases > 12 months, annualized rent is monthlyRent * 12.
+  const aar = months <= 12 ? totalRent : rent * 12;
+  const exempt = aar <= IRAS_AAR_EXEMPT;
+  const overFourYears = months > IRAS_MAX_MONTHS;
+  const dutyBase = overFourYears ? rent * 12 * 4 : totalRent;
+  // Exact integer-scaled calculation to avoid IEEE-754 floor drift (0.4% = 4 / 1000).
+  const rawDuty = (Math.round(dutyBase * 100) * 4) / 100000;
+  const stampDuty = exempt ? 0 : Math.max(1, Math.floor(rawDuty));
+  return {
+    totalRent,
+    aar,
+    exempt,
+    overFourYears,
+    dutyBase,
+    rawDuty,
+    stampDuty
+  };
+}
+
+function computeRepairSplit(repairCost, repairCap) {
+  const cost = Math.max(0, Number(repairCost) || 0);
+  const cap = Math.max(0, Number(repairCap) || 0);
+  const tenantPays = Math.min(cost, cap);
+  const landlordPays = Math.max(0, cost - cap);
+  return { cost, cap, tenantPays, landlordPays };
+}
+
+function evaluateTenancy(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const duty = computeStampDuty(config.monthlyRent, config.leaseMonths);
+  const depositAmount = config.monthlyRent * config.depositMonths;
+  const firstMonthRent = config.monthlyRent;
+  const upfrontCash = firstMonthRent + depositAmount + duty.stampDuty;
+
+  const warrantyEndDate = addDaysISO(config.startDate, WARRANTY_DAYS);
+  const stampDeadlineSg = addDaysISO(config.startDate, STAMP_DEADLINE_SG_DAYS);
+  const stampDeadlineOverseas = addDaysISO(config.startDate, STAMP_DEADLINE_OVERSEAS_DAYS);
+  const leaseEndDate = addDaysISO(addMonthsISO(config.startDate, config.leaseMonths), -1);
+
+  let diplo = {
+    applicable: false,
+    mode: config.diploMode,
+    minStayMonths: 0,
+    noticeMonths: 2,
+    earliestExitMonths: 0,
+    earliestNoticeDate: null,
+    earliestExitDate: null,
+    remainingRatio: 0
+  };
+
+  if (config.diploMode !== 'none') {
+    const minStayMonths = config.diploMode === '10plus2' ? 10 : 12;
+    const noticeMonths = 2;
+    const earliestExitMonths = minStayMonths + noticeMonths;
+    if (config.leaseMonths > earliestExitMonths) {
+      const earliestNoticeDate = addMonthsISO(config.startDate, minStayMonths);
+      const earliestExitDate = addDaysISO(addMonthsISO(config.startDate, earliestExitMonths), -1);
+      diplo = {
+        applicable: true,
+        mode: config.diploMode,
+        minStayMonths,
+        noticeMonths,
+        earliestExitMonths,
+        earliestNoticeDate,
+        earliestExitDate,
+        remainingRatio: (config.leaseMonths - earliestExitMonths) / config.leaseMonths
+      };
+    }
+  }
+
+  const repair = computeRepairSplit(config.repairSample, config.repairCap);
+  const checkedCount = CHECKLIST_IDS.filter(id => config.checks[id]).length;
+
+  return {
+    config,
+    ...duty,
+    depositAmount,
+    firstMonthRent,
+    upfrontCash,
+    warrantyEndDate,
+    stampDeadlineSg,
+    stampDeadlineOverseas,
+    leaseEndDate,
+    diplo,
+    repair,
+    checkedCount,
+    totalChecks: CHECKLIST_IDS.length
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    IRAS_RATE,
+    IRAS_AAR_EXEMPT,
+    IRAS_MAX_MONTHS,
+    WARRANTY_DAYS,
+    STAMP_DEADLINE_SG_DAYS,
+    STAMP_DEADLINE_OVERSEAS_DAYS,
+    CHECKLIST_IDS,
+    DEFAULT_CHECKS,
+    isValidISODate,
+    addDaysISO,
+    addMonthsISO,
+    normalizeConfig,
+    computeStampDuty,
+    computeRepairSplit,
+    evaluateTenancy
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'sg-tenancy-stamp.language';
+const stateKey = 'sg-tenancy-stamp.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+function todayLocalISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function defaultState() {
+  return normalizeConfig({
+    monthlyRent: 3500,
+    leaseMonths: 24,
+    depositMonths: 2,
+    diploMode: '12plus2',
+    repairCap: 200,
+    repairSample: 320,
+    startDate: todayLocalISO(),
+    checks: { ...DEFAULT_CHECKS }
+  });
+}
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:sg-tenancy-stamp:v001:' + stateKey);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return defaultState();
+    return normalizeConfig(parsed);
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:sg-tenancy-stamp:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:sg-tenancy-stamp:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatSGD(amount) {
+  return 'S$' + Math.round(amount).toLocaleString('en-US');
+}
+
+function formatShortSGD(amount) {
+  return Math.round(amount).toLocaleString('en-US');
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'sg-tenancy-stamp', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:sg-tenancy-stamp:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:sg-tenancy-stamp:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function daysBetweenISO(startISO, endISO) {
+  const a = Date.parse(startISO + 'T00:00:00Z');
+  const b = Date.parse(endISO + 'T00:00:00Z');
+  return Math.max(1, Math.round((b - a) / 86400000));
+}
+
+function renderTimeline(result, t) {
+  const svg = el('timelineSvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 124;
+  const left = 44;
+  const right = 596;
+  const trackY = 62;
+  const spanDays = daysBetweenISO(result.config.startDate, result.leaseEndDate);
+  const xOf = iso => {
+    const d = Math.max(0, Math.min(spanDays, daysBetweenISO(result.config.startDate, iso)));
+    return iso === result.config.startDate ? left : left + (d / spanDays) * (right - left);
+  };
+
+  const nodes = [];
+  // Base timeline rail
+  nodes.push(svgEl('line', {
+    x1: left, y1: trackY, x2: right, y2: trackY,
+    stroke: '#d6d3c5', 'stroke-width': 4, 'stroke-linecap': 'round'
+  }));
+
+  // Highlight diplomatic window if applicable
+  if (result.diplo.applicable && result.diplo.earliestNoticeDate && result.diplo.earliestExitDate) {
+    const nx = xOf(result.diplo.earliestNoticeDate);
+    const ex = xOf(result.diplo.earliestExitDate);
+    nodes.push(svgEl('line', {
+      x1: nx, y1: trackY, x2: right, y2: trackY,
+      stroke: '#2f5746', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-opacity': 0.35
+    }));
+    nodes.push(svgEl('line', {
+      x1: nx, y1: trackY, x2: ex, y2: trackY,
+      stroke: '#2f5746', 'stroke-width': 5, 'stroke-linecap': 'round'
+    }));
+  }
+
+  const milestones = [
+    { iso: result.config.startDate, label: t.tlStart, pos: 'top', color: '#252f28' },
+    { iso: result.warrantyEndDate, label: t.tlWarranty, pos: 'bot', color: '#9a5b13' }
+  ];
+  if (result.diplo.applicable && result.diplo.earliestNoticeDate && result.diplo.earliestExitDate) {
+    milestones.push({ iso: result.diplo.earliestNoticeDate, label: t.tlNotice, pos: 'top', color: '#2f5746' });
+    milestones.push({ iso: result.diplo.earliestExitDate, label: t.tlExit, pos: 'bot', color: '#2f5746' });
+  }
+  milestones.push({ iso: result.leaseEndDate, label: t.tlEnd, pos: 'top', color: '#252f28' });
+
+  for (const m of milestones) {
+    const x = xOf(m.iso);
+    const isTop = m.pos === 'top';
+    const anchor = x < left + 36 ? 'start' : x > right - 36 ? 'end' : 'middle';
+    nodes.push(svgEl('circle', {
+      cx: x, cy: trackY, r: 6,
+      fill: '#fffef9', stroke: m.color, 'stroke-width': 2.5
+    }));
+    nodes.push(svgEl('text', {
+      x, y: isTop ? 24 : 92,
+      'text-anchor': anchor, fill: m.color,
+      'font-size': 11, 'font-weight': 700
+    }, m.label));
+    nodes.push(svgEl('text', {
+      x, y: isTop ? 39 : 108,
+      'text-anchor': anchor, fill: '#5b665e',
+      'font-size': 10.5
+    }, m.iso.slice(5)));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const result = evaluateTenancy(state);
+  state = result.config;
+
+  // Hero card
+  const pill = el('dutyStatusPill');
+  if (result.exempt) {
+    pill.dataset.status = 'exempt';
+    pill.textContent = t.statusExempt;
+    el('stampSub').textContent = t.stampExemptSub.replace('{aar}', formatShortSGD(result.aar));
+  } else if (result.overFourYears) {
+    pill.dataset.status = 'cap4y';
+    pill.textContent = t.statusCap4y;
+    el('stampSub').textContent = t.stampCap4ySub.replace('{base}', formatShortSGD(result.dutyBase));
+  } else {
+    pill.dataset.status = 'taxable';
+    pill.textContent = t.statusTaxable;
+    el('stampSub').textContent = t.stampSub.replace('{total}', formatShortSGD(result.totalRent));
+  }
+
+  el('stampDutyValue').textContent = formatSGD(result.stampDuty);
+  el('upfrontCashValue').textContent = formatSGD(result.upfrontCash);
+  el('upfrontBreakdown').textContent = t.upfrontBreakdown
+    .replace('{rent}', formatShortSGD(result.firstMonthRent))
+    .replace('{depM}', String(state.depositMonths))
+    .replace('{dep}', formatShortSGD(result.depositAmount))
+    .replace('{duty}', formatShortSGD(result.stampDuty));
+
+  // Inputs sync
+  const rentInput = el('monthlyRent');
+  if (document.activeElement !== rentInput) rentInput.value = String(state.monthlyRent);
+  const monthsInput = el('leaseMonths');
+  if (document.activeElement !== monthsInput) monthsInput.value = String(state.leaseMonths);
+  const startInput = el('startDate');
+  if (document.activeElement !== startInput) startInput.value = state.startDate;
+  const repairInput = el('repairSample');
+  if (document.activeElement !== repairInput) repairInput.value = String(state.repairSample);
+
+  // Active pills
+  for (const btn of document.querySelectorAll('[data-term]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.term) === state.leaseMonths));
+  }
+  for (const btn of document.querySelectorAll('[data-deposit]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.deposit) === state.depositMonths));
+  }
+  for (const btn of document.querySelectorAll('[data-diplo]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.diplo === state.diploMode));
+  }
+  for (const btn of document.querySelectorAll('[data-cap]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.cap) === state.repairCap));
+  }
+
+  // Timeline dates
+  el('dateStamp').textContent = result.stampDeadlineSg;
+  el('dateWarranty').textContent = result.warrantyEndDate;
+  el('dateNotice').textContent = result.diplo.applicable ? result.diplo.earliestNoticeDate : '—';
+  el('dateExit').textContent = result.diplo.applicable ? result.diplo.earliestExitDate : '—';
+  el('dateEnd').textContent = result.leaseEndDate;
+
+  if (result.diplo.applicable) {
+    const pct = Math.round(result.diplo.remainingRatio * 100);
+    el('proRataNote').textContent = t.tlProRata
+      .replace('{exitM}', String(result.diplo.earliestExitMonths))
+      .replace('{pct}', String(pct));
+  } else {
+    el('proRataNote').textContent = t.tlNoDiplo;
+  }
+
+  renderTimeline(result, t);
+
+  // Minor repair split & checklist
+  el('repairSplitText').textContent = t.repairSplit
+    .replace('{tenant}', formatShortSGD(result.repair.tenantPays))
+    .replace('{landlord}', formatShortSGD(result.repair.landlordPays));
+
+  el('checkProgress').textContent = t.checkProgress
+    .replace('{done}', String(result.checkedCount))
+    .replace('{total}', String(result.totalChecks));
+
+  for (const box of document.querySelectorAll('[data-check]')) {
+    box.checked = Boolean(state.checks[box.dataset.check]);
+  }
+}
+
+// Event wiring
+function updateRent(next) {
+  state = normalizeConfig({ ...state, monthlyRent: next });
+  saveState();
+  render();
+}
+el('rentDown').onclick = () => updateRent(state.monthlyRent - 100);
+el('rentUp').onclick = () => updateRent(state.monthlyRent + 100);
+el('monthlyRent').oninput = () => {
+  const v = Number(el('monthlyRent').value);
+  if (Number.isFinite(v) && v >= 50) updateRent(v);
+};
+el('monthlyRent').onblur = () => { el('monthlyRent').value = String(state.monthlyRent); };
+
+function updateMonths(next, syncDeposit = false) {
+  const months = Math.max(1, Math.min(120, Math.round(next)));
+  const depositMonths = syncDeposit ? (months >= 18 ? 2 : 1) : state.depositMonths;
+  state = normalizeConfig({ ...state, leaseMonths: months, depositMonths });
+  saveState();
+  render();
+}
+for (const btn of document.querySelectorAll('[data-term]')) {
+  btn.onclick = () => updateMonths(Number(btn.dataset.term), true);
+}
+el('termDown').onclick = () => updateMonths(state.leaseMonths - 1);
+el('termUp').onclick = () => updateMonths(state.leaseMonths + 1);
+el('leaseMonths').oninput = () => {
+  const v = Number(el('leaseMonths').value);
+  if (Number.isFinite(v) && v >= 1) updateMonths(v);
+};
+el('leaseMonths').onblur = () => { el('leaseMonths').value = String(state.leaseMonths); };
+
+el('startDate').oninput = () => {
+  if (isValidISODate(el('startDate').value)) {
+    state = normalizeConfig({ ...state, startDate: el('startDate').value });
+    saveState();
+    render();
+  }
+};
+
+for (const btn of document.querySelectorAll('[data-deposit]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, depositMonths: Number(btn.dataset.deposit) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-diplo]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, diploMode: btn.dataset.diplo });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-cap]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, repairCap: Number(btn.dataset.cap) });
+    saveState();
+    render();
+  };
+}
+
+function updateRepair(next) {
+  state = normalizeConfig({ ...state, repairSample: next });
+  saveState();
+  render();
+}
+el('repairDown').onclick = () => updateRepair(Math.max(0, state.repairSample - 50));
+el('repairUp').onclick = () => updateRepair(state.repairSample + 50);
+el('repairSample').oninput = () => {
+  const v = Number(el('repairSample').value);
+  if (Number.isFinite(v) && v >= 0) updateRepair(v);
+};
+el('repairSample').onblur = () => { el('repairSample').value = String(state.repairSample); };
+
+for (const id of ['chkStamp', 'chkWarranty', 'chkAircon', 'chkRepairCap', 'chkDiplomatic', 'chkDeposit']) {
+  const box = el(id);
+  if (box) {
+    box.onchange = () => {
+      state = normalizeConfig({
+        ...state,
+        checks: { ...state.checks, [box.dataset.check]: box.checked }
+      });
+      saveState();
+      render();
+    };
+  }
+}
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = evaluateTenancy(state);
+  const dutyNote = res.exempt ? t.statusExempt : res.overFourYears ? t.statusCap4y : t.statusTaxable;
+  const diploStr = res.diplo.applicable
+    ? `${res.diplo.earliestNoticeDate} → ${res.diplo.earliestExitDate}`
+    : t.tlNoDiplo;
+  const text = t.summaryTemplate
+    .replace('{rent}', formatShortSGD(state.monthlyRent))
+    .replace('{months}', String(state.leaseMonths))
+    .replace('{depM}', String(state.depositMonths))
+    .replace('{dep}', formatShortSGD(res.depositAmount))
+    .replace('{duty}', formatShortSGD(res.stampDuty))
+    .replace('{dutyNote}', dutyNote)
+    .replace('{upfront}', formatShortSGD(res.upfrontCash))
+    .replace('{start}', state.startDate)
+    .replace('{warranty}', res.warrantyEndDate)
+    .replace('{end}', res.leaseEndDate)
+    .replace('{diplo}', diploStr)
+    .replace('{cap}', String(state.repairCap))
+    .replace('{done}', String(res.checkedCount))
+    .replace('{total}', String(res.totalChecks));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = JSON.parse(JSON.stringify(state));
+  state = defaultState();
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'sg-tenancy-stamp-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = (messages[document.documentElement.lang] || messages.en).download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
