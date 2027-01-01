@@ -53,3 +53,19 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sg-tenancy-stamp
 - **公關佇列**：已透過 `publish-app.mjs sg-tenancy-stamp --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+- 2026-12-29 v003 本機候選修正 SG-TENANCY-STAMP-P2-001 租期 1 至 120 月，空白或負值先停止。。原例、恢復、離線與工具檢查見 T3 wave5 回條。未提交、未發布，待獨立複驗。
+
+- T3 wave5 lint warnings · v003，本機增量，處理既有靜態警告。網頁、離線與工具證據見 phase6/wave5/T3/lint-fix/sg-tenancy-stamp/warnings.json。未提交或發布，待獨立複驗。
+
+## A 軌 `calculator-kit` 同位取代紀錄（v003，2027-01-01）
+- **換代狀態**：完成 12 步 SOP，編譯產出 16 個單倉自包含 `calculator-kit` 檔案（`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/*`、`tools/oracles/index.json`、`tools/batch-profile.json`、`tools/batch-probes.mjs`），`calc.js` 轉為薄轉接層驅動全部印花稅／AAR／免稅／4 年上限／最低 S$1／押金／現金／維修分攤／外交條款比例計算；日期里程碑維持純 UTC 加減於 `calc.js` 並保留純內聯 SVG 時間軸（零功能閹割）。
+- **重要法規修正（`corrected`）**：依新加坡 Stamp Duties Act 1929 First Schedule 與 `docs/LAW-SPEC.md` 3.3 節，短於 12 個月租期之 `AAR` 亦須年化為 `monthlyRent × 12`（修正舊版 `calc.js` 誤用 `totalRent` 導致如 `S$100 × 10m` 誤判免稅之 Bug）；並保留 IRAS 官網「應稅且計算值 < S$1 時最低 S$1」規定。`LAW_META.reviewDue` 對齊 `docs/LAW-SPEC.md` 之 `2027-01-15`。
+- **全欄位嚴格撤回（`improved`）**：`app.js` 改用 `evaluateTenancyStrict` 單一驗證管線，任一欄位（`monthlyRent` 50–100000、`leaseMonths` 1–120、`repairSample` 0–10000、`startDate` ISO）空白或非法即顯示 `#entryHint`、標記 `aria-invalid`、隱藏 `.hero-card` / `.timeline-card` 並停用 `#copySummary`，修正後自動恢復（不覆寫有效 `localStorage`）。
+- **驗證全綠摘要**：
+  - `check-law-spec.mjs sg-tenancy-stamp --require-r0-verified`：`R0-VERIFIED` PASS
+  - 三方對拍（舊引擎 × 新引擎 × 獨立 Oracle，`2,000` 組 + `6,000` 次不變量 + `4` 突變 + `storageRollbackDrill`）：PASS（`oracleVerifiedCount: 2000`, `regressions: 0`, `bothWrong: 0`, `unresolved: 0`, `invariantFailures: 0`, `legacyBugsFixedCount: 241` 皆為短租 AAR 未年化修正、`unexpectedLegacyDiffs: 0`）
+  - `node --test tools/verify.mjs`：21/21 PASS
+  - `verify-calc-app.mjs sg-tenancy-stamp --require-law-spec --smoke`：PASS（`elapsedMs: 5615`, `oracleCount: 8`, `r230Checks: 10`, `stability-lint --strict` 0 error / 0 warn, `stability-smoke` 8/8 gates）
+  - 雙端實機截圖與互動自評（`1280×800` / `390×844` / `?` 彈窗 / 撤回態 / `file:// offline.html`）：評審團 2.1 **94 / 100**（0 P0 / 0 P1、0 溢位、0 小按鈕、0 console error）
+- **儲存鍵遷移與回退**：保留 `sg-tenancy-stamp.state.v1`（`schemaVersion: 1`）與 `sg-tenancy-stamp.language`，升級後編輯再退回舊版 `calc.js` 零資料遺失。

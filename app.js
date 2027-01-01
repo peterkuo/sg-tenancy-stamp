@@ -8,6 +8,11 @@ const dialog = document.querySelector('dialog');
 const toast = el('toast');
 const toastText = el('toastText');
 const undoBtn = el('undoBtn');
+const entryHint = el('entryHint');
+const heroCard = document.querySelector('.hero-card');
+const timelineCard = document.querySelector('.timeline-card');
+const copySummaryBtn = el('copySummary');
+const lawReview = el('lawReview');
 
 function todayLocalISO() {
   const now = new Date();
@@ -30,7 +35,17 @@ function defaultState() {
   });
 }
 
+function syncRawFromState(cfg) {
+  return {
+    monthlyRent: String(cfg.monthlyRent),
+    leaseMonths: String(cfg.leaseMonths),
+    repairSample: String(cfg.repairSample),
+    startDate: cfg.startDate
+  };
+}
+
 let state = loadState();
+let rawInputs = syncRawFromState(state);
 let lastUndoSnapshot = null;
 let toastTimer = 0;
 
@@ -96,6 +111,23 @@ function formatSGD(amount) {
 
 function formatShortSGD(amount) {
   return Math.round(amount).toLocaleString('en-US');
+}
+
+function errorMessageForField(field, t) {
+  switch (field) {
+    case 'monthlyRent': return t.invalidRent;
+    case 'leaseMonths': return t.invalidMonths;
+    case 'repairSample': return t.invalidRepair;
+    case 'startDate': return t.invalidDate;
+    default: return t.invalidMonths;
+  }
+}
+
+function updateReviewBanner(reviewNotice, t) {
+  if (!lawReview) return;
+  const due = Boolean(reviewNotice?.due);
+  lawReview.hidden = !due;
+  lawReview.textContent = due ? t.reviewDueNotice : '';
 }
 
 function translate() {
@@ -198,8 +230,6 @@ function daysBetweenISO(startISO, endISO) {
 function renderTimeline(result, t) {
   const svg = el('timelineSvg');
   if (!svg) return;
-  const W = 640;
-  const H = 124;
   const left = 44;
   const right = 596;
   const trackY = 62;
@@ -210,13 +240,11 @@ function renderTimeline(result, t) {
   };
 
   const nodes = [];
-  // Base timeline rail
   nodes.push(svgEl('line', {
     x1: left, y1: trackY, x2: right, y2: trackY,
     stroke: '#d6d3c5', 'stroke-width': 4, 'stroke-linecap': 'round'
   }));
 
-  // Highlight diplomatic window if applicable
   if (result.diplo.applicable && result.diplo.earliestNoticeDate && result.diplo.earliestExitDate) {
     const nx = xOf(result.diplo.earliestNoticeDate);
     const ex = xOf(result.diplo.earliestExitDate);
@@ -263,13 +291,92 @@ function renderTimeline(result, t) {
   svg.replaceChildren(...nodes);
 }
 
+function syncFieldAriaInvalid(errorField) {
+  for (const id of ['monthlyRent', 'leaseMonths', 'repairSample', 'startDate']) {
+    const input = el(id);
+    if (!input) continue;
+    if (errorField === id) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+}
+
+function syncControlsFromRawAndState(t) {
+  const rentInput = el('monthlyRent');
+  if (document.activeElement !== rentInput) rentInput.value = rawInputs.monthlyRent;
+  const monthsInput = el('leaseMonths');
+  if (document.activeElement !== monthsInput) monthsInput.value = rawInputs.leaseMonths;
+  const startInput = el('startDate');
+  if (document.activeElement !== startInput) startInput.value = rawInputs.startDate;
+  const repairInput = el('repairSample');
+  if (document.activeElement !== repairInput) repairInput.value = rawInputs.repairSample;
+
+  const activeMonths = Number(rawInputs.leaseMonths);
+  for (const btn of document.querySelectorAll('[data-term]')) {
+    btn.setAttribute('aria-pressed', String(Number.isInteger(activeMonths) && Number(btn.dataset.term) === activeMonths));
+  }
+  for (const btn of document.querySelectorAll('[data-deposit]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.deposit) === state.depositMonths));
+  }
+  for (const btn of document.querySelectorAll('[data-diplo]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.diplo === state.diploMode));
+  }
+  for (const btn of document.querySelectorAll('[data-cap]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.cap) === state.repairCap));
+  }
+
+  const checkedCount = CHECKLIST_IDS.filter(id => state.checks[id]).length;
+  el('checkProgress').textContent = t.checkProgress
+    .replace('{done}', String(checkedCount))
+    .replace('{total}', String(CHECKLIST_IDS.length));
+
+  for (const box of document.querySelectorAll('[data-check]')) {
+    box.checked = Boolean(state.checks[box.dataset.check]);
+  }
+}
+
 function render() {
   const code = currentLang();
   const t = messages[code];
-  const result = evaluateTenancy(state);
-  state = result.config;
+  const strict = evaluateTenancyStrict({
+    monthlyRent: rawInputs.monthlyRent,
+    leaseMonths: rawInputs.leaseMonths,
+    depositMonths: state.depositMonths,
+    diploMode: state.diploMode,
+    repairCap: state.repairCap,
+    repairSample: rawInputs.repairSample,
+    startDate: rawInputs.startDate,
+    checks: state.checks
+  });
 
-  // Hero card
+  updateReviewBanner(strict.reviewNotice, t);
+  syncControlsFromRawAndState(t);
+
+  if (!strict.ok) {
+    syncFieldAriaInvalid(strict.errorField);
+    if (entryHint) {
+      entryHint.textContent = errorMessageForField(strict.errorField, t);
+      entryHint.hidden = false;
+    }
+    if (heroCard) heroCard.hidden = true;
+    if (timelineCard) timelineCard.hidden = true;
+    if (copySummaryBtn) copySummaryBtn.disabled = true;
+    el('repairSplitText').textContent = '—';
+    return;
+  }
+
+  syncFieldAriaInvalid(null);
+  if (entryHint) {
+    entryHint.hidden = true;
+    entryHint.textContent = '';
+  }
+  if (heroCard) heroCard.hidden = false;
+  if (timelineCard) timelineCard.hidden = false;
+  if (copySummaryBtn) copySummaryBtn.disabled = false;
+
+  const result = strict.result;
+  state = result.config;
+  rawInputs = syncRawFromState(state);
+
   const pill = el('dutyStatusPill');
   if (result.exempt) {
     pill.dataset.status = 'exempt';
@@ -293,31 +400,6 @@ function render() {
     .replace('{dep}', formatShortSGD(result.depositAmount))
     .replace('{duty}', formatShortSGD(result.stampDuty));
 
-  // Inputs sync
-  const rentInput = el('monthlyRent');
-  if (document.activeElement !== rentInput) rentInput.value = String(state.monthlyRent);
-  const monthsInput = el('leaseMonths');
-  if (document.activeElement !== monthsInput) monthsInput.value = String(state.leaseMonths);
-  const startInput = el('startDate');
-  if (document.activeElement !== startInput) startInput.value = state.startDate;
-  const repairInput = el('repairSample');
-  if (document.activeElement !== repairInput) repairInput.value = String(state.repairSample);
-
-  // Active pills
-  for (const btn of document.querySelectorAll('[data-term]')) {
-    btn.setAttribute('aria-pressed', String(Number(btn.dataset.term) === state.leaseMonths));
-  }
-  for (const btn of document.querySelectorAll('[data-deposit]')) {
-    btn.setAttribute('aria-pressed', String(Number(btn.dataset.deposit) === state.depositMonths));
-  }
-  for (const btn of document.querySelectorAll('[data-diplo]')) {
-    btn.setAttribute('aria-pressed', String(btn.dataset.diplo === state.diploMode));
-  }
-  for (const btn of document.querySelectorAll('[data-cap]')) {
-    btn.setAttribute('aria-pressed', String(Number(btn.dataset.cap) === state.repairCap));
-  }
-
-  // Timeline dates
   el('dateStamp').textContent = result.stampDeadlineSg;
   el('dateWarranty').textContent = result.warrantyEndDate;
   el('dateNotice').textContent = result.diplo.applicable ? result.diplo.earliestNoticeDate : '—';
@@ -325,50 +407,63 @@ function render() {
   el('dateEnd').textContent = result.leaseEndDate;
 
   if (result.diplo.applicable) {
-    const pct = Math.round(result.diplo.remainingRatio * 100);
     el('proRataNote').textContent = t.tlProRata
       .replace('{exitM}', String(result.diplo.earliestExitMonths))
-      .replace('{pct}', String(pct));
+      .replace('{pct}', String(result.diplo.remainingPct));
   } else {
     el('proRataNote').textContent = t.tlNoDiplo;
   }
 
   renderTimeline(result, t);
 
-  // Minor repair split & checklist
   el('repairSplitText').textContent = t.repairSplit
     .replace('{tenant}', formatShortSGD(result.repair.tenantPays))
     .replace('{landlord}', formatShortSGD(result.repair.landlordPays));
-
-  el('checkProgress').textContent = t.checkProgress
-    .replace('{done}', String(result.checkedCount))
-    .replace('{total}', String(result.totalChecks));
-
-  for (const box of document.querySelectorAll('[data-check]')) {
-    box.checked = Boolean(state.checks[box.dataset.check]);
-  }
 }
 
-// Event wiring
-function updateRent(next) {
-  state = normalizeConfig({ ...state, monthlyRent: next });
-  saveState();
+function commitIfValid() {
+  const strict = evaluateTenancyStrict({
+    monthlyRent: rawInputs.monthlyRent,
+    leaseMonths: rawInputs.leaseMonths,
+    depositMonths: state.depositMonths,
+    diploMode: state.diploMode,
+    repairCap: state.repairCap,
+    repairSample: rawInputs.repairSample,
+    startDate: rawInputs.startDate,
+    checks: state.checks
+  });
+  if (strict.ok) {
+    state = strict.result.config;
+    saveState();
+  }
   render();
+}
+
+function updateRent(next) {
+  const clamped = Math.max(50, Math.min(100000, Math.round(next)));
+  state = normalizeConfig({ ...state, monthlyRent: clamped });
+  rawInputs.monthlyRent = String(state.monthlyRent);
+  el('monthlyRent').value = rawInputs.monthlyRent;
+  commitIfValid();
 }
 el('rentDown').onclick = () => updateRent(state.monthlyRent - 100);
 el('rentUp').onclick = () => updateRent(state.monthlyRent + 100);
 el('monthlyRent').oninput = () => {
-  const v = Number(el('monthlyRent').value);
-  if (Number.isFinite(v) && v >= 50) updateRent(v);
+  rawInputs.monthlyRent = el('monthlyRent').value;
+  commitIfValid();
 };
-el('monthlyRent').onblur = () => { el('monthlyRent').value = String(state.monthlyRent); };
+el('monthlyRent').onchange = () => {
+  rawInputs.monthlyRent = el('monthlyRent').value;
+  commitIfValid();
+};
 
 function updateMonths(next, syncDeposit = false) {
   const months = Math.max(1, Math.min(120, Math.round(next)));
   const depositMonths = syncDeposit ? (months >= 18 ? 2 : 1) : state.depositMonths;
   state = normalizeConfig({ ...state, leaseMonths: months, depositMonths });
-  saveState();
-  render();
+  rawInputs.leaseMonths = String(state.leaseMonths);
+  el('leaseMonths').value = rawInputs.leaseMonths;
+  commitIfValid();
 }
 for (const btn of document.querySelectorAll('[data-term]')) {
   btn.onclick = () => updateMonths(Number(btn.dataset.term), true);
@@ -376,55 +471,61 @@ for (const btn of document.querySelectorAll('[data-term]')) {
 el('termDown').onclick = () => updateMonths(state.leaseMonths - 1);
 el('termUp').onclick = () => updateMonths(state.leaseMonths + 1);
 el('leaseMonths').oninput = () => {
-  const v = Number(el('leaseMonths').value);
-  if (Number.isFinite(v) && v >= 1) updateMonths(v);
+  rawInputs.leaseMonths = el('leaseMonths').value;
+  commitIfValid();
 };
-el('leaseMonths').onblur = () => { el('leaseMonths').value = String(state.leaseMonths); };
+el('leaseMonths').onchange = () => {
+  rawInputs.leaseMonths = el('leaseMonths').value;
+  commitIfValid();
+};
 
 el('startDate').oninput = () => {
-  if (isValidISODate(el('startDate').value)) {
-    state = normalizeConfig({ ...state, startDate: el('startDate').value });
-    saveState();
-    render();
-  }
+  rawInputs.startDate = el('startDate').value;
+  commitIfValid();
+};
+el('startDate').onchange = () => {
+  rawInputs.startDate = el('startDate').value;
+  commitIfValid();
 };
 
 for (const btn of document.querySelectorAll('[data-deposit]')) {
   btn.onclick = () => {
     state = normalizeConfig({ ...state, depositMonths: Number(btn.dataset.deposit) });
-    saveState();
-    render();
+    commitIfValid();
   };
 }
 
 for (const btn of document.querySelectorAll('[data-diplo]')) {
   btn.onclick = () => {
     state = normalizeConfig({ ...state, diploMode: btn.dataset.diplo });
-    saveState();
-    render();
+    commitIfValid();
   };
 }
 
 for (const btn of document.querySelectorAll('[data-cap]')) {
   btn.onclick = () => {
     state = normalizeConfig({ ...state, repairCap: Number(btn.dataset.cap) });
-    saveState();
-    render();
+    commitIfValid();
   };
 }
 
 function updateRepair(next) {
-  state = normalizeConfig({ ...state, repairSample: next });
-  saveState();
-  render();
+  const clamped = Math.max(0, Math.min(10000, Math.round(next)));
+  state = normalizeConfig({ ...state, repairSample: clamped });
+  rawInputs.repairSample = String(state.repairSample);
+  el('repairSample').value = rawInputs.repairSample;
+  commitIfValid();
 }
 el('repairDown').onclick = () => updateRepair(Math.max(0, state.repairSample - 50));
 el('repairUp').onclick = () => updateRepair(state.repairSample + 50);
 el('repairSample').oninput = () => {
-  const v = Number(el('repairSample').value);
-  if (Number.isFinite(v) && v >= 0) updateRepair(v);
+  rawInputs.repairSample = el('repairSample').value;
+  commitIfValid();
 };
-el('repairSample').onblur = () => { el('repairSample').value = String(state.repairSample); };
+el('repairSample').onchange = () => {
+  rawInputs.repairSample = el('repairSample').value;
+  commitIfValid();
+};
 
 for (const id of ['chkStamp', 'chkWarranty', 'chkAircon', 'chkRepairCap', 'chkDiplomatic', 'chkDeposit']) {
   const box = el(id);
@@ -442,24 +543,35 @@ for (const id of ['chkStamp', 'chkWarranty', 'chkAircon', 'chkRepairCap', 'chkDi
 
 el('copySummary').onclick = async () => {
   const t = messages[currentLang()];
-  const res = evaluateTenancy(state);
+  const strict = evaluateTenancyStrict({
+    monthlyRent: rawInputs.monthlyRent,
+    leaseMonths: rawInputs.leaseMonths,
+    depositMonths: state.depositMonths,
+    diploMode: state.diploMode,
+    repairCap: state.repairCap,
+    repairSample: rawInputs.repairSample,
+    startDate: rawInputs.startDate,
+    checks: state.checks
+  });
+  if (!strict.ok) return;
+  const res = strict.result;
   const dutyNote = res.exempt ? t.statusExempt : res.overFourYears ? t.statusCap4y : t.statusTaxable;
   const diploStr = res.diplo.applicable
     ? `${res.diplo.earliestNoticeDate} → ${res.diplo.earliestExitDate}`
     : t.tlNoDiplo;
   const text = t.summaryTemplate
-    .replace('{rent}', formatShortSGD(state.monthlyRent))
-    .replace('{months}', String(state.leaseMonths))
-    .replace('{depM}', String(state.depositMonths))
+    .replace('{rent}', formatShortSGD(res.config.monthlyRent))
+    .replace('{months}', String(res.config.leaseMonths))
+    .replace('{depM}', String(res.config.depositMonths))
     .replace('{dep}', formatShortSGD(res.depositAmount))
     .replace('{duty}', formatShortSGD(res.stampDuty))
     .replace('{dutyNote}', dutyNote)
     .replace('{upfront}', formatShortSGD(res.upfrontCash))
-    .replace('{start}', state.startDate)
+    .replace('{start}', res.config.startDate)
     .replace('{warranty}', res.warrantyEndDate)
     .replace('{end}', res.leaseEndDate)
     .replace('{diplo}', diploStr)
-    .replace('{cap}', String(state.repairCap))
+    .replace('{cap}', String(res.config.repairCap))
     .replace('{done}', String(res.checkedCount))
     .replace('{total}', String(res.totalChecks));
   try {
@@ -477,6 +589,7 @@ el('copySummary').onclick = async () => {
 el('resetBtn').onclick = () => {
   lastUndoSnapshot = JSON.parse(JSON.stringify(state));
   state = defaultState();
+  rawInputs = syncRawFromState(state);
   saveState();
   render();
   showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
@@ -485,6 +598,7 @@ el('resetBtn').onclick = () => {
 undoBtn.onclick = () => {
   if (!lastUndoSnapshot) return;
   state = normalizeConfig(lastUndoSnapshot);
+  rawInputs = syncRawFromState(state);
   lastUndoSnapshot = null;
   saveState();
   render();
@@ -513,5 +627,8 @@ window.addEventListener('error', () => {
 window.addEventListener('unhandledrejection', () => {
   showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
 });
+
+window.addEventListener('pageshow', () => render());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 
 translate();

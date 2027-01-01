@@ -1,0 +1,74 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "SG-STAMP-AMOUNT-001: Whole SGD monthly rent 50..100000 with commas and full-width digits",
+      "regional": true
+    },
+    "monthlyRentField": {
+      "kind": "field",
+      "basis": "SG-STAMP-FIELD-RENT: Invalid monthlyRent retracts stampDuty and recovers cleanly",
+      "regional": true
+    },
+    "leaseMonthsField": {
+      "kind": "field",
+      "basis": "SG-TENANCY-STAMP-P2-001: Lease term must be integer 1..120; blank/negative/fractional retracts result",
+      "regional": true
+    },
+    "repairSampleField": {
+      "kind": "field",
+      "basis": "SG-STAMP-FIELD-REPAIR: Invalid repair bill retracts landlordPays and recovers cleanly",
+      "regional": true
+    },
+    "startDateField": {
+      "kind": "field",
+      "basis": "SG-STAMP-FIELD-DATE: Invalid calendar date retracts outputs and recovers cleanly",
+      "regional": true
+    },
+    "aarExemptionBoundary": {
+      "kind": "boundary",
+      "basis": "SG-STAMP-AAR-1000: Annualized rent <= S$1,000 exempt (83*12=996 exempt vs 84*12=1008 taxable)",
+      "regional": true
+    },
+    "fourYearCapBoundary": {
+      "kind": "boundary",
+      "basis": "SG-STAMP-4Y-CAP: Leases > 48 months cap base at 4 * AAR",
+      "regional": true
+    },
+    "minDutyVsExemptBoundary": {
+      "kind": "boundary",
+      "basis": "SG-STAMP-MIN-DUTY: Short lease AAR > 1000 incurs minimum S$1 duty",
+      "regional": true
+    },
+    "diploApplicableBoundary": {
+      "kind": "boundary",
+      "basis": "SG-STAMP-DIPLO-14M: 12+2 diplomatic clause applies only when leaseMonths > 14",
+      "regional": true
+    },
+    "repairCapBoundary": {
+      "kind": "boundary",
+      "basis": "SG-STAMP-REPAIR-CAP: Minor repair split around S$200 cap",
+      "regional": true
+    }
+  }
+}

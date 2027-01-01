@@ -1,6 +1,6 @@
 # sg-tenancy-stamp 專案知識庫
 
-> 最後壓縮日期：2026-12-27
+> 最後壓縮日期：2027-01-01
 > 本檔為 `sg-tenancy-stamp` 專案專屬知識（純標準 Markdown、隨專案 Git 保存，換任何 AI 皆可無痛接手；壓縮後建議 ≤ 150 行）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
 
 ## ⚠️ 待裁決衝突／待確認是否過時
@@ -31,6 +31,8 @@
 
 ### 關鍵決策
 - `2026-12-27`｜純內聯 SVG 租約里程碑時間軸｜不依賴外部圖表庫，離線單檔與 `file://` 零故障，即時標示起租日、30 天瑕疵保修期、最早通知日、外交條款解約日與租約到期日。
+- `2027-01-01`｜A 軌 `calculator-kit` 同位取代與法規 Bug 修正｜以 `calc-kit.js` + `calc-descriptor.js` + `tools/calculator-kit/descriptor.json` 單倉自包含接管所有核心數值與邏輯運算，`calc.js` 轉為薄轉接層；修正舊版在 `leaseMonths < 12` 未年化 `AAR` 之 Stamp Duties Act Bug（依 First Schedule 改為 `monthlyRent × 12`；真實免稅邊界為 `S$83` 免稅 vs `S$84` 應稅，且短租應稅值 `< S$1` 適用 IRAS 最低 S$1 印花稅）；`LAW_META.reviewDue` 對齊 `docs/LAW-SPEC.md` `2027-01-15`，預設以核定制度快照日 `2026-12-31` 評估以免跨年後靜默報錯並由 `#lawReview` 屆期提醒。
+- `2027-01-01`｜日期加減暫留 `calc.js` adapter｜`calculator-kit` v1.1.0 DAG 目前無原生 `date.addDays` / `date.addMonths` 節點 op，故保留純 UTC 日期加減於 `calc.js` 以承接原 SVG 租約時間軸，絕不閹割原功能。
 
 ### 🚫 故意不做／已否決方案
 - 不內建各樓盤／物業管理細則或 HDB 轉租資格審查流程（屬政府個案審批，不以純試算取代）。

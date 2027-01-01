@@ -1,0 +1,597 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "sg-tenancy-stamp",
+  "cases": [
+    {
+      "id": "SG-STAMP-3000-12M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-iras-2014-2026",
+      "evaluationDate": "2026-12-31",
+      "sourceRefs": [
+        "LAW-SPEC:S1",
+        "https://www.iras.gov.sg/taxes/stamp-duty/for-property/renting-a-property"
+      ],
+      "input": {
+        "monthlyRent": "3000",
+        "leaseMonths": "12",
+        "depositMonths": "1",
+        "diploMode": "12plus2",
+        "repairCap": "200",
+        "repairSample": "320",
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "totalRent": "36000",
+        "aar": "36000",
+        "exempt": false,
+        "overFourYears": false,
+        "dutyBase": "36000",
+        "stampDuty": "144",
+        "depositAmount": "3000",
+        "upfrontCash": "6144",
+        "tenantPays": "200",
+        "landlordPays": "120",
+        "diploApplicable": false
+      },
+      "derivation": [
+        "aar = 3000 * 12 = 36000 > 1000 (not exempt)",
+        "leaseMonths = 12 <= 48 -> dutyBase = totalRent = 3000 * 12 = 36000",
+        "stampDuty = floor(36000 * 4 / 1000) = 144",
+        "upfrontCash = 3000 + 3000 + 144 = 6144",
+        "diplo 12+2 requires leaseMonths > 14 -> false"
+      ]
+    },
+    {
+      "id": "SG-STAMP-3000-24M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-iras-2014-2026",
+      "evaluationDate": "2026-12-31",
+      "sourceRefs": [
+        "LAW-SPEC:S1",
+        "https://www.iras.gov.sg/taxes/stamp-duty/for-property/renting-a-property"
+      ],
+      "input": {
+        "monthlyRent": "3000",
+        "leaseMonths": "24",
+        "depositMonths": "2",
+        "diploMode": "12plus2",
+        "repairCap": "200",
+        "repairSample": "320",
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "totalRent": "72000",
+        "aar": "36000",
+        "exempt": false,
+        "overFourYears": false,
+        "dutyBase": "72000",
+        "stampDuty": "288",
+        "depositAmount": "6000",
+        "upfrontCash": "9288",
+        "diploApplicable": true,
+        "diploMinStayMonths": "12",
+        "earliestExitMonths": "14",
+        "remainingMonths": "10",
+        "remainingPct": "42"
+      },
+      "derivation": [
+        "aar = 3000 * 12 = 36000 > 1000 (not exempt)",
+        "totalRent = 3000 * 24 = 72000",
+        "stampDuty = floor(72000 * 4 / 1000) = 288",
+        "remainingMonths = 24 - 14 = 10 -> round_half_up(10 * 100 / 24) = 42%"
+      ]
+    },
+    {
+      "id": "SG-STAMP-4000-36M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-iras-2014-2026",
+      "evaluationDate": "2026-12-31",
+      "sourceRefs": [
+        "LAW-SPEC:S1"
+      ],
+      "input": {
+        "monthlyRent": "4000",
+        "leaseMonths": "36",
+        "depositMonths": "2",
+        "diploMode": "10plus2",
+        "repairCap": "250",
+        "repairSample": "140",
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "totalRent": "144000",
+        "aar": "48000",
+        "exempt": false,
+        "overFourYears": false,
+        "dutyBase": "144000",
+        "stampDuty": "576",
+        "tenantPays": "140",
+        "landlordPays": "0",
+        "diploApplicable": true,
+        "diploMinStayMonths": "10",
+        "earliestExitMonths": "12",
+        "remainingMonths": "24",
+        "remainingPct": "67"
+      },
+      "derivation": [
+        "totalRent = 4000 * 36 = 144000",
+        "stampDuty = floor(144000 * 4 / 1000) = 576",
+        "repair 140 <= cap 250 -> tenant 140, landlord 0"
+      ]
+    },
+    {
+      "id": "SG-STAMP-3000-60M-CAP",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-iras-2014-2026",
+      "evaluationDate": "2026-12-31",
+      "sourceRefs": [
+        "LAW-SPEC:S2",
+        "https://www.iras.gov.sg/taxes/stamp-duty/for-property/renting-a-property/calculating-lease-duty"
+      ],
+      "input": {
+        "monthlyRent": "3000",
+        "leaseMonths": "60",
+        "depositMonths": "2",
+        "diploMode": "12plus2",
+        "repairCap": "200",
+        "repairSample": "320",
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "totalRent": "180000",
+        "aar": "36000",
+        "exempt": false,
+        "overFourYears": true,
+        "dutyBase": "144000",
+        "stampDuty": "576"
+      },
+      "derivation": [
+        "leaseMonths = 60 > 48 -> overFourYears = true",
+        "aar = 3000 * 12 = 36000",
+        "dutyBase = 4 * 36000 = 144000",
+        "stampDuty = floor(144000 * 4 / 1000) = 576"
+      ]
+    },
+    {
+      "id": "SG-STAMP-80-12M-EXEMPT",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-iras-2014-2026",
+      "evaluationDate": "2026-12-31",
+      "sourceRefs": [
+        "LAW-SPEC:S1"
+      ],
+      "input": {
+        "monthlyRent": "80",
+        "leaseMonths": "12",
+        "depositMonths": "1",
+        "diploMode": "none",
+        "repairCap": "150",
+        "repairSample": "0",
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "aar": "960",
+        "exempt": true,
+        "stampDuty": "0",
+        "upfrontCash": "160"
+      },
+      "derivation": [
+        "aar = 80 * 12 = 960 <= 1000 -> exempt = true",
+        "stampDuty = 0"
+      ]
+    },
+    {
+      "id": "SG-STAMP-100-10M-ANNUALIZED-TAXABLE",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-iras-2014-2026",
+      "evaluationDate": "2026-12-31",
+      "sourceRefs": [
+        "LAW-SPEC:3.3",
+        "Stamp Duties Act 1929 First Schedule"
+      ],
+      "input": {
+        "monthlyRent": "100",
+        "leaseMonths": "10",
+        "depositMonths": "1",
+        "diploMode": "none",
+        "repairCap": "200",
+        "repairSample": "0",
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "totalRent": "1000",
+        "aar": "1200",
+        "exempt": false,
+        "stampDuty": "4"
+      },
+      "derivation": [
+        "Statutory AAR annualizes monthly rent over a whole year: aar = 100 * 12 = 1200 > 1000 (not exempt; corrects legacy calc.js)",
+        "totalRent = 100 * 10 = 1000",
+        "stampDuty = floor(1000 * 4 / 1000) = 4"
+      ]
+    },
+    {
+      "id": "SG-STAMP-84-1M-MIN-DUTY",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-iras-2014-2026",
+      "evaluationDate": "2026-12-31",
+      "sourceRefs": [
+        "https://www.iras.gov.sg/taxes/stamp-duty/for-property/renting-a-property/calculating-lease-duty"
+      ],
+      "input": {
+        "monthlyRent": "84",
+        "leaseMonths": "1",
+        "depositMonths": "1",
+        "diploMode": "none",
+        "repairCap": "200",
+        "repairSample": "0",
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "totalRent": "84",
+        "aar": "1008",
+        "exempt": false,
+        "stampDuty": "1"
+      },
+      "derivation": [
+        "aar = 84 * 12 = 1008 > 1000 (not exempt)",
+        "raw duty = 84 * 0.004 = 0.336 -> floor = 0",
+        "IRAS minimum duty of S$1 applies -> stampDuty = 1"
+      ]
+    },
+    {
+      "id": "SG-STAMP-3100-12M-FLOOR",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "sg-iras-2014-2026",
+      "evaluationDate": "2026-12-31",
+      "sourceRefs": [
+        "sg-tenancy-stamp/tools/verify.mjs"
+      ],
+      "input": {
+        "monthlyRent": "3100",
+        "leaseMonths": "12",
+        "depositMonths": "1",
+        "diploMode": "12plus2",
+        "repairCap": "200",
+        "repairSample": "320",
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "totalRent": "37200",
+        "stampDuty": "148"
+      },
+      "derivation": [
+        "totalRent = 3100 * 12 = 37200",
+        "raw duty = 37200 * 4 / 1000 = 148.8 -> floor = 148"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "SG-STAMP-AMOUNT-001: Whole SGD monthly rent 50..100000 with commas and full-width digits",
+      "digits": 0,
+      "decimal": ".",
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "min": "50",
+      "max": "100000",
+      "grouped": [
+        "3,500",
+        3500
+      ],
+      "extra": [
+        [
+          "49",
+          null
+        ],
+        [
+          "50",
+          50
+        ],
+        [
+          "100000",
+          100000
+        ],
+        [
+          "100001",
+          null
+        ],
+        [
+          "3500.5",
+          null
+        ],
+        [
+          "３５００",
+          3500
+        ],
+        [
+          "-3500",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "monthlyRentField": {
+        "basis": "SG-STAMP-FIELD-RENT: Invalid monthlyRent retracts stampDuty and recovers cleanly",
+        "field": "monthlyRent",
+        "outputId": "stampDuty",
+        "valid": [
+          "3500",
+          336
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "49",
+            null
+          ],
+          [
+            "100001",
+            null
+          ],
+          [
+            "3500.5",
+            null
+          ],
+          [
+            "-3000",
+            null
+          ],
+          [
+            "3,500",
+            336
+          ]
+        ]
+      },
+      "leaseMonthsField": {
+        "basis": "SG-TENANCY-STAMP-P2-001: Lease term must be integer 1..120; blank/negative/fractional retracts result",
+        "field": "leaseMonths",
+        "outputId": "stampDuty",
+        "valid": [
+          "24",
+          336
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "121",
+            null
+          ],
+          [
+            "12.5",
+            null
+          ],
+          [
+            "24",
+            336
+          ]
+        ]
+      },
+      "repairSampleField": {
+        "basis": "SG-STAMP-FIELD-REPAIR: Invalid repair bill retracts landlordPays and recovers cleanly",
+        "field": "repairSample",
+        "outputId": "landlordPays",
+        "valid": [
+          "320",
+          120
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "10001",
+            null
+          ],
+          [
+            "320.5",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "320",
+            120
+          ]
+        ]
+      },
+      "startDateField": {
+        "basis": "SG-STAMP-FIELD-DATE: Invalid calendar date retracts outputs and recovers cleanly",
+        "field": "startDate",
+        "outputId": "stampDuty",
+        "valid": [
+          "2026-01-01",
+          336
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "2026-02-29",
+            null
+          ],
+          [
+            "2026-13-01",
+            null
+          ],
+          [
+            "invalid",
+            null
+          ],
+          [
+            "2026-01-01",
+            336
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "aarExemptionBoundary": {
+        "basis": "SG-STAMP-AAR-1000: Annualized rent <= S$1,000 exempt (83*12=996 exempt vs 84*12=1008 taxable)",
+        "field": "monthlyRent",
+        "outputId": "stampDuty",
+        "before": [
+          {
+            "monthlyRent": "82",
+            "leaseMonths": "12"
+          },
+          0
+        ],
+        "at": [
+          {
+            "monthlyRent": "83",
+            "leaseMonths": "12"
+          },
+          0
+        ],
+        "after": [
+          {
+            "monthlyRent": "84",
+            "leaseMonths": "12"
+          },
+          4
+        ]
+      },
+      "fourYearCapBoundary": {
+        "basis": "SG-STAMP-4Y-CAP: Leases > 48 months cap base at 4 * AAR",
+        "field": "leaseMonths",
+        "outputId": "dutyBase",
+        "before": [
+          {
+            "monthlyRent": "3000",
+            "leaseMonths": "47"
+          },
+          141000
+        ],
+        "at": [
+          {
+            "monthlyRent": "3000",
+            "leaseMonths": "48"
+          },
+          144000
+        ],
+        "after": [
+          {
+            "monthlyRent": "3000",
+            "leaseMonths": "49"
+          },
+          144000
+        ]
+      },
+      "minDutyVsExemptBoundary": {
+        "basis": "SG-STAMP-MIN-DUTY: Short lease AAR > 1000 incurs minimum S$1 duty",
+        "field": "monthlyRent",
+        "outputId": "stampDuty",
+        "before": [
+          {
+            "monthlyRent": "83",
+            "leaseMonths": "1"
+          },
+          0
+        ],
+        "at": [
+          {
+            "monthlyRent": "84",
+            "leaseMonths": "1"
+          },
+          1
+        ],
+        "after": [
+          {
+            "monthlyRent": "250",
+            "leaseMonths": "1"
+          },
+          1
+        ]
+      },
+      "diploApplicableBoundary": {
+        "basis": "SG-STAMP-DIPLO-14M: 12+2 diplomatic clause applies only when leaseMonths > 14",
+        "field": "leaseMonths",
+        "outputId": "diploApplicable",
+        "before": [
+          {
+            "diploMode": "12plus2",
+            "leaseMonths": "13"
+          },
+          false
+        ],
+        "at": [
+          {
+            "diploMode": "12plus2",
+            "leaseMonths": "14"
+          },
+          false
+        ],
+        "after": [
+          {
+            "diploMode": "12plus2",
+            "leaseMonths": "15"
+          },
+          true
+        ]
+      },
+      "repairCapBoundary": {
+        "basis": "SG-STAMP-REPAIR-CAP: Minor repair split around S$200 cap",
+        "field": "repairSample",
+        "outputId": "landlordPays",
+        "before": [
+          {
+            "repairCap": "200",
+            "repairSample": "199"
+          },
+          0
+        ],
+        "at": [
+          {
+            "repairCap": "200",
+            "repairSample": "200"
+          },
+          0
+        ],
+        "after": [
+          {
+            "repairCap": "200",
+            "repairSample": "201"
+          },
+          1
+        ]
+      }
+    }
+  }
+}

@@ -68,16 +68,29 @@ test('IRAS lease stamp duty, diplomatic timeline, security deposit and minor rep
   const roundDown = calc.computeStampDuty(3100, 12);
   assert.equal(roundDown.stampDuty, 148);
 
-  // Exemption boundary: AAR <= S$1,000 -> S$0; AAR > S$1,000 -> taxable
-  const exemptAt1000 = calc.computeStampDuty(100, 10);
-  assert.equal(exemptAt1000.aar, 1000);
-  assert.equal(exemptAt1000.exempt, true);
-  assert.equal(exemptAt1000.stampDuty, 0);
+  // Exemption boundary (Stamp Duties Act First Schedule: AAR annualized as monthlyRent * 12)
+  const exemptAt83 = calc.computeStampDuty(83, 12);
+  assert.equal(exemptAt83.aar, 996);
+  assert.equal(exemptAt83.exempt, true);
+  assert.equal(exemptAt83.stampDuty, 0);
 
-  const taxableAbove1000 = calc.computeStampDuty(101, 10);
-  assert.equal(taxableAbove1000.aar, 1010);
-  assert.equal(taxableAbove1000.exempt, false);
-  assert.equal(taxableAbove1000.stampDuty, 4);
+  const taxableAt84 = calc.computeStampDuty(84, 12);
+  assert.equal(taxableAt84.aar, 1008);
+  assert.equal(taxableAt84.exempt, false);
+  assert.equal(taxableAt84.stampDuty, 4);
+
+  // Corrected legacy bug: short lease S$100 x 10m has annualized AAR S$1,200 > S$1,000 -> taxable S$4
+  const shortAnnualized = calc.computeStampDuty(100, 10);
+  assert.equal(shortAnnualized.totalRent, 1000);
+  assert.equal(shortAnnualized.aar, 1200);
+  assert.equal(shortAnnualized.exempt, false);
+  assert.equal(shortAnnualized.stampDuty, 4);
+
+  // Minimum S$1 duty when AAR > S$1,000 and raw duty < S$1
+  const minDuty = calc.computeStampDuty(84, 1);
+  assert.equal(minDuty.aar, 1008);
+  assert.equal(minDuty.exempt, false);
+  assert.equal(minDuty.stampDuty, 1);
 
   // Leases > 4 years (> 48 months): capped at 4x Average Annual Rent
   const cap5yr = calc.computeStampDuty(3000, 60);
@@ -101,6 +114,66 @@ test('IRAS lease stamp duty, diplomatic timeline, security deposit and minor rep
   const smallRepair = calc.computeRepairSplit(140, 200);
   assert.equal(smallRepair.tenantPays, 140);
   assert.equal(smallRepair.landlordPays, 0);
+
+  // Strict retraction on blank / invalid / out-of-range inputs (incl. SG-TENANCY-STAMP-P2-001)
+  const baseStrict = {
+    monthlyRent: '3500',
+    leaseMonths: '24',
+    depositMonths: '2',
+    diploMode: '12plus2',
+    repairCap: '200',
+    repairSample: '320',
+    startDate: '2026-01-01'
+  };
+  assert.equal(calc.evaluateTenancyStrict(baseStrict).ok, true);
+  for (const [field, badVal] of [
+    ['monthlyRent', ''],
+    ['monthlyRent', '49'],
+    ['monthlyRent', '100001'],
+    ['monthlyRent', '3500.5'],
+    ['leaseMonths', ''],
+    ['leaseMonths', '0'],
+    ['leaseMonths', '-5'],
+    ['leaseMonths', '121'],
+    ['leaseMonths', '12.5'],
+    ['repairSample', ''],
+    ['repairSample', '-1'],
+    ['repairSample', '10001'],
+    ['startDate', '2026-02-29']
+  ]) {
+    const failed = calc.evaluateTenancyStrict({ ...baseStrict, [field]: badVal });
+    assert.equal(failed.ok, false, `Expected retraction for ${field}=${badVal}`);
+    assert.equal(failed.errorField, field);
+    assert.equal(failed.result, null);
+  }
+});
+
+test('LAW_META aligns with docs/LAW-SPEC.md reviewDue and active window', () => {
+  const lawSpec = read('docs/LAW-SPEC.md');
+  assert.equal(calc.LAW_META.region, 'SG');
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-15');
+  assert.ok(lawSpec.includes('`2027-01-15`'));
+  assert.equal(calc.LAW_META.effectiveFrom, '2014-02-22');
+  assert.equal(calc.LAW_META.effectiveTo, '2026-12-31');
+});
+
+test('state.v1 storage format preserves lossless migration and rollback compatibility', () => {
+  const legacySaved = {
+    monthlyRent: 4200,
+    leaseMonths: 36,
+    depositMonths: 2,
+    diploMode: '10plus2',
+    repairCap: 250,
+    repairSample: 410,
+    startDate: '2026-03-15',
+    checks: { stamp: true, warranty: false, aircon: true, repairCap: false, diplomatic: false, deposit: false }
+  };
+  const migrated = calc.normalizeConfig(legacySaved);
+  assert.deepEqual(migrated, legacySaved);
+  const persisted = { ...migrated, schemaVersion: 1 };
+  const rolledBack = calc.normalizeConfig(persisted);
+  assert.deepEqual(rolledBack, legacySaved);
+  assert.equal(calc.evaluateTenancy(rolledBack).stampDuty, 604);
 });
 
 test('one portable file with same version, full license, and dual traffic placement', () => {

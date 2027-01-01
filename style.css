@@ -28,6 +28,7 @@
 }
 
 body {
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   min-height: 100vh;
@@ -37,6 +38,7 @@ body {
 }
 
 main {
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 48rem);
   min-width: 0;
   display: grid;
@@ -125,6 +127,7 @@ button:active { filter: brightness(0.92) }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 
 .card {
+  grid-template-columns: minmax(0, 1fr);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -208,6 +211,7 @@ button:active { filter: brightness(0.92) }
 #upfrontCashValue { font-size: 1.2rem; white-space: nowrap }
 
 .field {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 6px;
   min-width: 0;
@@ -583,4 +587,29 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
+}
+
+dialog #language { max-width: 100%; min-height: 44px; margin-block: 8px; }
+
+#lawReview { padding: 8px 12px; color: #573700; background: #fff1c2; border: 1px solid #e6d19a; border-radius: 10px; font-size: 0.86rem; overflow-wrap: anywhere; }
+
+.entry-hint {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  border: 1px solid #e6cfa3;
+  color: var(--warn);
+  font-size: 0.84rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--warn) !important;
+  background: var(--warn-soft) !important;
 }
